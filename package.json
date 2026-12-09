@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "ingest": "node scripts/ingest.ts",
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
     "verify": "npm run typecheck && npm run lint && npm test"

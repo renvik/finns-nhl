@@ -1,0 +1,38 @@
+[
+  {
+    "playerId": 8478427,
+    "seasonId": 20262027,
+    "skaterFullName": "Sebastian Aho",
+    "gamesPlayed": 29,
+    "goals": 15,
+    "assists": 23,
+    "points": 38,
+    "penaltyMinutes": 16,
+    "plusMinus": 14,
+    "teamAbbrevs": "CAR"
+  },
+  {
+    "playerId": 8482691,
+    "seasonId": 20262027,
+    "skaterFullName": "Aatu Raty",
+    "gamesPlayed": 7,
+    "goals": 1,
+    "assists": 0,
+    "points": 1,
+    "penaltyMinutes": 2,
+    "plusMinus": -2,
+    "teamAbbrevs": "VAN,TOR"
+  },
+  {
+    "playerId": 8478420,
+    "seasonId": 20262027,
+    "skaterFullName": "Mikko Rantanen",
+    "gamesPlayed": 29,
+    "goals": 15,
+    "assists": 22,
+    "points": 37,
+    "penaltyMinutes": 20,
+    "plusMinus": 13,
+    "teamAbbrevs": "DAL"
+  }
+]

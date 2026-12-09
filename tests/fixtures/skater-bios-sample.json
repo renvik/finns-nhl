@@ -1,0 +1,20 @@
+[
+  {
+    "playerId": 8478427,
+    "nationalityCode": "FIN",
+    "skaterFullName": "Sebastian Aho",
+    "currentTeamAbbrev": "CAR"
+  },
+  {
+    "playerId": 8482691,
+    "nationalityCode": "FIN",
+    "skaterFullName": "Aatu Raty",
+    "currentTeamAbbrev": "TOR"
+  },
+  {
+    "playerId": 8478420,
+    "nationalityCode": "FIN",
+    "skaterFullName": "Mikko Rantanen",
+    "currentTeamAbbrev": "DAL"
+  }
+]

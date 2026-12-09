@@ -1,0 +1,74 @@
+{
+  "summaries": [
+    {
+      "playerId": 1001,
+      "seasonId": 20262027,
+      "skaterFullName": "Finnish Player B",
+      "gamesPlayed": 10,
+      "goals": 1,
+      "assists": 2,
+      "points": 3,
+      "penaltyMinutes": 4,
+      "plusMinus": 1,
+      "teamAbbrevs": "CAR"
+    },
+    {
+      "playerId": 1002,
+      "seasonId": 20262027,
+      "skaterFullName": "Finnish Player A",
+      "gamesPlayed": 10,
+      "goals": 2,
+      "assists": 1,
+      "points": 3,
+      "penaltyMinutes": 2,
+      "plusMinus": -1,
+      "teamAbbrevs": "DAL"
+    },
+    {
+      "playerId": 1003,
+      "seasonId": 20262027,
+      "skaterFullName": "Finnish Player C",
+      "gamesPlayed": 10,
+      "goals": 1,
+      "assists": 1,
+      "points": 2,
+      "penaltyMinutes": 0,
+      "plusMinus": 0,
+      "teamAbbrevs": "TOR"
+    },
+    {
+      "playerId": 1004,
+      "seasonId": 20262027,
+      "skaterFullName": "Canadian Player",
+      "gamesPlayed": 10,
+      "goals": 9,
+      "assists": 9,
+      "points": 18,
+      "penaltyMinutes": 0,
+      "plusMinus": 10,
+      "teamAbbrevs": "MTL"
+    }
+  ],
+  "bios": [
+    {
+      "playerId": 1001,
+      "nationalityCode": "FIN",
+      "currentTeamAbbrev": "CAR"
+    },
+    {
+      "playerId": 1002,
+      "nationalityCode": "FIN",
+      "currentTeamAbbrev": "DAL"
+    },
+    {
+      "playerId": 1003,
+      "nationalityCode": "FIN",
+      "currentTeamAbbrev": "TOR"
+    },
+    {
+      "playerId": 1004,
+      "nationalityCode": "CAN",
+      "currentTeamAbbrev": "MTL"
+    }
+  ]
+}

@@ -13,13 +13,16 @@ belong in the ingestion specification, not in this contract.
 ## Files
 
 - `public/data/metadata.json` describes the published data.
-- `public/data/{nationalityCode}-skaters.json` contains one nationality's
-  normalized skater rows. The initial file is `FIN-skaters.json`.
+- `public/data/snapshots/{snapshotId}/{nationalityCode}-skaters.json` contains
+  one nationality's normalized skater rows for a single immutable snapshot.
 - `nationalityCode` is an uppercase ISO 3166-1 alpha-3 country code.
+- `snapshotId` is a unique path-safe identifier generated for each publication.
 
-The metadata and data files form one published snapshot and must describe the
-same season and refresh. Do not publish a new metadata file if validation of
-the corresponding data fails.
+The metadata points to an immutable snapshot. The snapshot directory must be
+fully written and validated before `metadata.json` is atomically replaced.
+Readers use the `snapshotId` from the metadata to locate every nationality
+file. Do not update metadata if validation or writing fails; retain the
+last-known-good metadata and snapshot.
 
 ## Metadata
 
@@ -29,6 +32,7 @@ the corresponding data fails.
 {
   "lastUpdated": "2026-10-10T06:45:00.000Z",
   "season": "20262027",
+  "snapshotId": "20261010T064500000Z-unique-id",
   "availableNationalities": ["FIN"]
 }
 ```
@@ -37,6 +41,7 @@ the corresponding data fails.
 | --- | --- | --- |
 | `lastUpdated` | string | UTC timestamp in ISO 8601 format, including the `Z` suffix. It identifies when this snapshot was generated. |
 | `season` | string | NHL season identifier in `YYYYYYYY` form, such as `20262027`. |
+| `snapshotId` | string | Unique path-safe identifier used in the data file path. |
 | `availableNationalities` | string array | Non-empty, unique uppercase ISO 3166-1 alpha-3 codes. Each code has a matching skater data file. |
 
 ## Skater rows
@@ -98,5 +103,8 @@ formats must not leak into this normalized contract.
 - Do not replace the last-known-good data files when validation fails.
 - `metadata.json` must list exactly the nationality files available in the
   published snapshot.
+- Snapshot data files are immutable after publication. Older snapshot
+  directories may remain on disk; readers must follow only the current
+  `snapshotId` in `metadata.json`.
 - The client may rely on this contract and does not normalize or repair invalid
   rows.
