@@ -1,0 +1,41 @@
+[
+  {
+    "playerId": 8478427,
+    "nationalityCode": "FIN",
+    "rank": 1,
+    "name": "Sebastian Aho",
+    "team": "CAR",
+    "gp": 29,
+    "g": 15,
+    "a": 23,
+    "pts": 38,
+    "pim": 16,
+    "plusMinus": 14
+  },
+  {
+    "playerId": 8475798,
+    "nationalityCode": "FIN",
+    "rank": 2,
+    "name": "Mikael Granlund",
+    "team": "ANA",
+    "gp": 30,
+    "g": 9,
+    "a": 27,
+    "pts": 36,
+    "pim": 4,
+    "plusMinus": 0
+  },
+  {
+    "playerId": 8477953,
+    "nationalityCode": "FIN",
+    "rank": 3,
+    "name": "Kasperi Kapanen",
+    "team": "EDM",
+    "gp": 32,
+    "g": 7,
+    "a": 9,
+    "pts": 16,
+    "pim": 17,
+    "plusMinus": -2
+  }
+]
