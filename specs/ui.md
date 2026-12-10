@@ -58,9 +58,16 @@ minus sign (for example `-2`).
 
 ## Responsive styling
 
-Use CSS Modules for page and table styles. Use subtle row striping and borders,
-readable typography, and horizontal scrolling around the table on narrow
-screens. Keep only global reset and base-document styles outside CSS Modules.
+Use a black page background and a white, bold system sans-serif page heading,
+inspired by the NHL stats site's high-contrast visual language. Keep the
+season and update information in its white card. Use a white table header
+with readable dark text; preserve the table body's existing colors, subtle row
+striping, and borders. Do not depend on external fonts or NHL assets.
+
+Use CSS Modules for page and table styles. Maintain readable text and visible
+keyboard focus in loading, error, and data states, and use horizontal scrolling
+around the table on narrow screens. Keep only global reset and base-document
+styles outside CSS Modules.
 
 ## Verification
 
