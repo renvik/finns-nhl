@@ -1,0 +1,99 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      commit_sha:
+        description: Commit to build after a successful refresh
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages-deployment
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      commit_sha: ${{ steps.target.outputs.commit_sha }}
+    steps:
+      - name: Validate deployment target
+        id: target
+        env:
+          TARGET_SHA: ${{ inputs.commit_sha || github.sha }}
+          TARGET_REF: ${{ github.ref }}
+        run: |
+          if [[ "$TARGET_REF" != "refs/heads/main" ]]; then
+            echo "::error::Production deployments must run from main"
+            exit 1
+          fi
+          if [[ ! "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Deployment target must be a full commit SHA"
+            exit 1
+          fi
+          echo "commit_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Check out target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.commit_sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify
+        run: npm run verify
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check target is still current
+        id: freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.build.outputs.commit_sha }}
+        run: |
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$TARGET_SHA" == "$current_sha" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping stale deployment $TARGET_SHA; main is $current_sha"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.freshness.outputs.current == 'true'
+        uses: actions/deploy-pages@v4

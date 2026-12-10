@@ -1,0 +1,80 @@
+name: Daily NHL statistics refresh
+
+on:
+  schedule:
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-stats-refresh
+  queue: max
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SEASON_ID: '20262027'
+      NATIONALITIES: 'FIN'
+    outputs:
+      commit_sha: ${{ steps.publish.outputs.commit_sha }}
+    steps:
+      - name: Require main
+        env:
+          TARGET_REF: ${{ github.ref }}
+        run: |
+          if [[ "$TARGET_REF" != "refs/heads/main" ]]; then
+            echo "::error::Refreshes must run from main"
+            exit 1
+          fi
+
+      - name: Check out current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ingest and validate statistics
+        run: |
+          read -r -a nationalities <<< "$NATIONALITIES"
+          if (( ${#nationalities[@]} == 0 )); then
+            echo "::error::Configure at least one nationality"
+            exit 1
+          fi
+          args=(--season-id "$SEASON_ID")
+          for nationality in "${nationalities[@]}"; do
+            args+=(--nationality "$nationality")
+          done
+          npm run ingest -- "${args[@]}"
+
+      - name: Stage, commit, and push snapshot
+        id: publish
+        run: |
+          node scripts/stage-snapshot.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update NHL statistics"
+          commit_sha="$(git rev-parse HEAD)"
+          git push origin HEAD:refs/heads/main
+          echo "commit_sha=$commit_sha" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: refresh
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      commit_sha: ${{ needs.refresh.outputs.commit_sha }}
