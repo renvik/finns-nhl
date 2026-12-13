@@ -40,7 +40,7 @@ After reviewing and merging the workflows into `main`:
    deployment built the pushed SHA, and that the Pages site displays the table
    and UTC timestamp with no failed asset or data requests.
 
-The refresh is scheduled at 06:45 UTC, or 08:45 EET / 09:45 EEST. In
+The refresh is scheduled at 12:00 UTC, or 14:00 EET / 15:00 EEST. In
 [daily-stats.yml](./.github/workflows/daily-stats.yml), update `SEASON_ID`
 manually for each new season and configure `NATIONALITIES` as space-separated
 ISO alpha-3 codes. A successful refresh creates a new snapshot and timestamp

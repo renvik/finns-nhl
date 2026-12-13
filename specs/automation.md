@@ -16,8 +16,8 @@ previous snapshots; this increases repository and artifact size over time.
 
 ## Daily refresh
 
-- Run at 06:45 UTC daily and allow manual dispatch from `main`. GitHub
-  scheduling is best-effort and may be delayed or skipped.
+- Run daily at 12:00 UTC (14:00 EET / 15:00 EEST), and allow manual dispatch
+  from `main`. GitHub scheduling is best-effort and may be delayed or skipped.
 - Serialize refresh runs. Check out the current `main`, install dependencies
   with the pinned Node version, and run ingestion with explicit settings.
 - After successful publication, stage only the new metadata and every file

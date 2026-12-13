@@ -2,7 +2,7 @@ name: Daily NHL statistics refresh
 
 on:
   schedule:
-    - cron: '45 6 * * *'
+    - cron: '0 12 * * *'
   workflow_dispatch:
 
 permissions: {}
