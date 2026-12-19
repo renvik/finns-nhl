@@ -175,7 +175,6 @@ async function fetchPage<T>(
   endpoint: SkaterEndpoint,
   start: number,
   seasonId: string,
-  nationalityCode: string,
   parseRow: RowParser<T>,
   options: ApiClientOptions,
 ): Promise<ApiPage<T>> {
@@ -184,7 +183,8 @@ async function fetchPage<T>(
     isGame: 'false',
     start: String(start),
     limit: String(PAGE_SIZE),
-    cayenneExp: `seasonId=${seasonId} and gameTypeId=2 and nationalityCode='${nationalityCode}'`,
+    sort: JSON.stringify([{ property: 'playerId', direction: 'ASC' }]),
+    cayenneExp: `gameTypeId=2 and seasonId<=${seasonId} and seasonId>=${seasonId}`,
   })
   const url = `${API_BASE_URL}/${endpoint}?${query.toString()}`
   const fetchImpl = options.fetchImpl ?? fetch
@@ -215,12 +215,10 @@ async function fetchPage<T>(
 async function fetchAllPages<T>(
   endpoint: SkaterEndpoint,
   seasonId: string,
-  nationalityCode: string,
   parseRow: RowParser<T>,
   options: ApiClientOptions,
 ): Promise<T[]> {
   validateSeasonId(seasonId)
-  validateNationalityCode(nationalityCode)
 
   const rows: T[] = []
   let total: number | undefined
@@ -230,7 +228,6 @@ async function fetchAllPages<T>(
       endpoint,
       rows.length,
       seasonId,
-      nationalityCode,
       parseRow,
       options,
     )
@@ -263,13 +260,11 @@ async function fetchAllPages<T>(
 
 export function fetchSkaterSummaries(
   seasonId: string,
-  nationalityCode: string,
   options: ApiClientOptions = {},
 ): Promise<RawSkaterSummary[]> {
   return fetchAllPages(
     'summary',
     seasonId,
-    nationalityCode,
     parseSummaryRow,
     options,
   )
@@ -277,13 +272,11 @@ export function fetchSkaterSummaries(
 
 export function fetchSkaterBios(
   seasonId: string,
-  nationalityCode: string,
   options: ApiClientOptions = {},
 ): Promise<RawSkaterBio[]> {
   return fetchAllPages(
     'bios',
     seasonId,
-    nationalityCode,
     (value) => parseBioRow(value),
     options,
   )

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
+  fetchSkaterBios,
   fetchSkaterSummaries,
   parseBioRow,
   parseSummaryRow,
@@ -77,29 +78,37 @@ async function withTemporaryDirectory<T>(
 }
 
 describe('NHL Stats API client', () => {
-  it('uses the verified filter and follows all pages', async () => {
-    const { summaries } = await readRawSamples()
-    const urls: URL[] = []
-    const fetchImpl: typeof fetch = async (input) => {
-      const url = new URL(String(input))
-      urls.push(url)
-      const start = Number(url.searchParams.get('start'))
-      const data = start === 0 ? summaries.slice(0, 2) : summaries.slice(2)
-      return jsonResponse({ data, total: summaries.length })
+  it('uses canonical season filters and stable sorting for both endpoints and follows all pages', async () => {
+    const samples = await readRawSamples()
+    for (const [endpoint, fetchRows, fixture] of [
+      ['summary', fetchSkaterSummaries, samples.summaries],
+      ['bios', fetchSkaterBios, samples.bios],
+    ] as const) {
+      const urls: URL[] = []
+      const fetchImpl: typeof fetch = async (input) => {
+        const url = new URL(String(input))
+        urls.push(url)
+        const start = Number(url.searchParams.get('start'))
+        const data = start === 0 ? fixture.slice(0, 2) : fixture.slice(2)
+        return jsonResponse({ data, total: fixture.length })
+      }
+
+      const rows = await fetchRows(SEASON_ID, { fetchImpl })
+      expect(rows).toHaveLength(3)
+      expect(urls.map((url) => url.searchParams.get('start'))).toEqual(['0', '2'])
+      for (const url of urls) {
+        expect(url.pathname.endsWith(`/${endpoint}`)).toBe(true)
+        expect(url.searchParams.get('limit')).toBe('100')
+        expect(url.searchParams.get('isAggregate')).toBe('false')
+        expect(url.searchParams.get('isGame')).toBe('false')
+        expect(url.searchParams.get('sort')).toBe(
+          '[{"property":"playerId","direction":"ASC"}]',
+        )
+        expect(url.searchParams.get('cayenneExp')).toBe(
+          'gameTypeId=2 and seasonId<=20262027 and seasonId>=20262027',
+        )
+      }
     }
-
-    const rows = await fetchSkaterSummaries(SEASON_ID, 'FIN', {
-      fetchImpl,
-      wait: async () => {},
-    })
-
-    expect(rows).toHaveLength(3)
-    expect(urls).toHaveLength(2)
-    expect(urls.map((url) => url.searchParams.get('start'))).toEqual(['0', '2'])
-    expect(urls[0].searchParams.get('limit')).toBe('100')
-    expect(urls[0].searchParams.get('cayenneExp')).toBe(
-      "seasonId=20262027 and gameTypeId=2 and nationalityCode='FIN'",
-    )
   })
 
   it('retries transient HTTP errors and does not retry permanent errors', async () => {
@@ -112,7 +121,7 @@ describe('NHL Stats API client', () => {
         : jsonResponse({ data: [], total: 0 })
     }
 
-    await expect(fetchSkaterSummaries(SEASON_ID, 'FIN', {
+    await expect(fetchSkaterSummaries(SEASON_ID, {
       fetchImpl: transientFetch,
       wait: async (milliseconds) => {
         waits.push(milliseconds)
@@ -126,7 +135,7 @@ describe('NHL Stats API client', () => {
       attempts += 1
       return new Response('', { status: 400 })
     }
-    await expect(fetchSkaterSummaries(SEASON_ID, 'FIN', {
+    await expect(fetchSkaterSummaries(SEASON_ID, {
       fetchImpl: permanentFetch,
       wait: async () => {},
     })).rejects.toThrow('HTTP 400')
@@ -135,13 +144,13 @@ describe('NHL Stats API client', () => {
 
   it('rejects malformed or incomplete responses', async () => {
     const invalidFixture = await readJsonFixture('invalid-api-page.json')
-    await expect(fetchSkaterSummaries(SEASON_ID, 'FIN', {
+    await expect(fetchSkaterSummaries(SEASON_ID, {
       fetchImpl: async () => jsonResponse(invalidFixture),
     })).rejects.toThrow('data array')
 
     const { summaries } = await readRawSamples()
     let request = 0
-    await expect(fetchSkaterSummaries(SEASON_ID, 'FIN', {
+    await expect(fetchSkaterSummaries(SEASON_ID, {
       fetchImpl: async () => {
         request += 1
         return request === 1
@@ -195,6 +204,43 @@ describe('skater normalization', () => {
 })
 
 describe('snapshot publication', () => {
+  it('fetches the season once and publishes only matching players for each nationality', async () => {
+    await withTemporaryDirectory(async (directory) => {
+      const { summaries, bios } = await readEdgeCaseSamples()
+      const endpoints: string[] = []
+      const metadata = await runIngestion({
+        seasonId: SEASON_ID,
+        nationalityCodes: ['FIN', 'CAN'],
+        outputDirectory: directory,
+        apiOptions: {
+          fetchImpl: async (input) => {
+            const endpoint = new URL(String(input)).pathname.split('/').pop()
+            if (endpoint !== 'bios' && endpoint !== 'summary') {
+              throw new Error(`Unexpected endpoint: ${endpoint}`)
+            }
+            endpoints.push(endpoint)
+            const data = endpoint === 'bios' ? bios : summaries
+            return jsonResponse({ data, total: data.length })
+          },
+        },
+      })
+
+      expect(endpoints.sort()).toEqual(['bios', 'summary'])
+      expect(metadata.availableNationalities).toEqual(['CAN', 'FIN'])
+      for (const [nationality, ids] of [
+        ['FIN', [1001, 1002, 1003]],
+        ['CAN', [1004]],
+      ] as const) {
+        const rows = JSON.parse(await readFile(
+          join(directory, 'snapshots', metadata.snapshotId, `${nationality}-skaters.json`),
+          'utf8',
+        )) as { playerId: number; nationalityCode: string }[]
+        expect(rows.map((row) => row.playerId)).toEqual(ids)
+        expect(rows.every((row) => row.nationalityCode === nationality)).toBe(true)
+      }
+    })
+  })
+
   it('runs the complete pipeline using saved fixtures and a mocked API', async () => {
     await withTemporaryDirectory(async (directory) => {
       const { summaries, bios } = await readRawSamples()
@@ -305,6 +351,22 @@ describe('snapshot publication', () => {
         },
       })).rejects.toThrow('HTTP 400')
 
+      expect(await readFile(metadataPath, 'utf8')).toBe(oldMetadataText)
+
+      const { summaries, bios } = await readEdgeCaseSamples()
+      await expect(runIngestion({
+        seasonId: SEASON_ID,
+        nationalityCodes: ['FIN'],
+        outputDirectory: directory,
+        apiOptions: {
+          fetchImpl: async (input) => {
+            const data = new URL(String(input)).pathname.endsWith('/bios')
+              ? bios.filter((bio) => bio.nationalityCode === 'FIN')
+              : summaries
+            return jsonResponse({ data, total: data.length })
+          },
+        },
+      })).rejects.toThrow('result counts do not match')
       expect(await readFile(metadataPath, 'utf8')).toBe(oldMetadataText)
     })
   })

@@ -85,20 +85,12 @@ export async function runIngestion(
     throw new Error('Provide one or more unique nationality codes')
   }
 
+  const [summaries, bios] = await Promise.all([
+    fetchSkaterSummaries(options.seasonId, options.apiOptions),
+    fetchSkaterBios(options.seasonId, options.apiOptions),
+  ])
   const skatersByNationality = new Map<string, SkaterRow[]>()
   for (const nationalityCode of options.nationalityCodes) {
-    const [summaries, bios] = await Promise.all([
-      fetchSkaterSummaries(
-        options.seasonId,
-        nationalityCode,
-        options.apiOptions,
-      ),
-      fetchSkaterBios(
-        options.seasonId,
-        nationalityCode,
-        options.apiOptions,
-      ),
-    ])
     skatersByNationality.set(
       nationalityCode,
       normalizeSkaters(summaries, bios, nationalityCode),

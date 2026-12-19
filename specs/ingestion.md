@@ -5,7 +5,7 @@
 This specification defines how the ingestion script retrieves regular-season
 skater statistics, joins player nationality and current-team data, and
 publishes normalized snapshots. The API-specific behavior here is based on
-requests to the NHL Stats API made on 2026-12-07. The normalized output remains
+requests to the NHL Stats API made on 2026-12-19. The normalized output remains
 defined by the [data contract](./data-contract.md).
 
 ## API requests
@@ -15,25 +15,25 @@ The client uses these endpoints:
 - `https://api.nhle.com/stats/rest/en/skater/summary`
 - `https://api.nhle.com/stats/rest/en/skater/bios`
 
-Both requests use `isAggregate=false`, `isGame=false`, `start`, `limit`, and
-`cayenneExp`. The Cayenne expression is:
+Both requests use `isAggregate=false`, `isGame=false`, `start`, `limit`,
+`sort`, and `cayenneExp`. Sort by `playerId` ascending to make pagination
+deterministic. The Cayenne expression is:
 
 ```text
-seasonId={seasonId} and gameTypeId=2 and nationalityCode='{nationalityCode}'
+gameTypeId=2 and seasonId<={seasonId} and seasonId>={seasonId}
 ```
 
 `seasonId` is the eight-digit NHL season identifier; `gameTypeId=2` selects the
-regular season. Nationality codes are validated as uppercase ISO 3166-1
-alpha-3 before interpolation. The string-valued nationality filter requires
-single quotes. The filter was verified against both endpoints; the summary
-response itself does not include a `nationalityCode` field, so the bio response
-is authoritative for local nationality filtering.
+regular season. Both endpoints reject the former equality and nationality
+filters. Fetch the complete season from each endpoint once and filter locally
+using the bio response, which is authoritative for nationality. Requested
+nationality codes are validated as uppercase ISO 3166-1 alpha-3.
 
-The API response has a `data` array and a non-negative integer `total`. With
-`start=0` and no `limit`, the summary endpoint returned 50 rows, confirming the
-default page size. A request for 1,000 rows returned at most 100, so clients
-request 100 and continue from the number of rows actually received. Pagination
-must stop only after exactly `total` rows have been collected. A changing
+The API response has a `data` array and a non-negative integer `total`.
+Previously, requests without a limit returned 50 rows and requests for 1,000
+returned at most 100. Clients request 100 and continue from the number of
+rows actually received. Pagination must stop only after exactly `total` rows
+have been collected. A changing
 `total`, an empty page before reaching `total`, an oversized page, or otherwise
 incomplete results fail the run.
 
@@ -49,9 +49,8 @@ The bio endpoint provides `playerId`, `nationalityCode`, and
 `currentTeamAbbrev`. Join the endpoints by `playerId`. Use
 `currentTeamAbbrev` as the normalized `team`, so a player traded during the
 season is shown with the current team only (observed for Aatu Raty:
-`teamAbbrevs=VAN,TOR`, `currentTeamAbbrev=TOR`). Verify nationality against
-`nationalityCode` locally even when the API filter is present. Every selected
-bio must have a matching summary row.
+`teamAbbrevs=VAN,TOR`, `currentTeamAbbrev=TOR`). Filter by `nationalityCode`
+locally. Every selected bio must have a matching summary row.
 
 Saved real-response examples are in `tests/fixtures/`. They are small samples,
 not full result sets; pagination is tested with mocked multi-page responses.
@@ -73,8 +72,8 @@ npm run ingest -- --season-id 20262027 --nationality FIN --nationality SWE
 - Do not retry other HTTP errors, malformed JSON, invalid response shapes, or
   incomplete pagination. Network and timeout errors also fail immediately.
   Surface the error and do not publish.
-- The client requests summary and bio pages independently for each requested
-  nationality. It validates the exact result totals and joins locally.
+- The client requests all season summary and bio pages once, validates the
+  exact result totals, and joins locally before filtering each nationality.
 
 ## Normalization and ordering
 
