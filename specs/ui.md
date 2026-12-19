@@ -52,9 +52,10 @@ The table has exactly these nine columns, in order:
 8. `PIM` — `pim`
 9. `+/-` — `plusMinus`
 
-Right-align numeric columns except points. Center the points header and cells,
-highlight them with a complementary color, and expose the descending points
-order on the header.
+Use a wider name column and equal-width statistics columns. Left-align headers
+and values except points, which are centered. Keep their contents on a single
+line. Highlight the points header and cells with a complementary color, and
+expose the descending points order on the header.
 Format positive plus/minus values with an explicit plus sign (for example
 `+5`); render zero as `0` and negatives with their minus sign (for example `-2`).
 

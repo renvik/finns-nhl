@@ -73,14 +73,18 @@ function App() {
 
           <div className={styles.tableScroll}>
             <table className={styles.table} aria-label="NHL skater statistics">
+              <colgroup>
+                <col className={styles.rankingColumn} />
+                <col className={styles.nameColumn} />
+                <col className={styles.teamColumn} />
+                <col className={styles.statColumn} span={6} />
+              </colgroup>
               <thead>
                 <tr>
-                  {TABLE_HEADERS.map((header, index) => (
+                  {TABLE_HEADERS.map((header) => (
                     <th
                       key={header}
-                      className={header === 'PTS'
-                        ? `${styles.numeric} ${styles.points}`
-                        : index === 1 || index === 2 ? undefined : styles.numeric}
+                      className={header === 'PTS' ? styles.points : undefined}
                       scope="col"
                       aria-sort={header === 'PTS' ? 'descending' : undefined}
                     >
@@ -92,17 +96,15 @@ function App() {
               <tbody>
                 {state.rows.map((row) => (
                   <tr key={row.playerId}>
-                    <td className={styles.numeric}>{row.rank}</td>
+                    <td>{row.rank}</td>
                     <th scope="row">{row.name}</th>
                     <td>{row.team}</td>
-                    <td className={styles.numeric}>{row.gp}</td>
-                    <td className={styles.numeric}>{row.g}</td>
-                    <td className={styles.numeric}>{row.a}</td>
-                    <td className={`${styles.numeric} ${styles.points}`}>{row.pts}</td>
-                    <td className={styles.numeric}>{row.pim}</td>
-                    <td className={styles.numeric}>
-                      {formatPlusMinus(row.plusMinus)}
-                    </td>
+                    <td>{row.gp}</td>
+                    <td>{row.g}</td>
+                    <td>{row.a}</td>
+                    <td className={styles.points}>{row.pts}</td>
+                    <td>{row.pim}</td>
+                    <td>{formatPlusMinus(row.plusMinus)}</td>
                   </tr>
                 ))}
               </tbody>

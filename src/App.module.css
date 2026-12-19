@@ -107,8 +107,9 @@
 
 .table {
   width: 100%;
-  min-width: 48rem;
+  min-width: 64rem;
   border-collapse: collapse;
+  table-layout: fixed;
   font-variant-numeric: tabular-nums;
   text-align: left;
 }
@@ -122,7 +123,21 @@
 .table td {
   padding: 0.8rem 1rem;
   border-bottom: 1px solid #e3e8ef;
+  text-align: left;
   white-space: nowrap;
+}
+
+.rankingColumn,
+.teamColumn {
+  width: 8%;
+}
+
+.nameColumn {
+  width: 30%;
+}
+
+.statColumn {
+  width: 9%;
 }
 
 .table thead th {
@@ -144,12 +159,7 @@
   font-weight: 600;
 }
 
-.numeric {
-  text-align: right;
-}
-
 .table .points {
-  width: 5rem;
   background: #e4effa;
   color: #142f50;
   font-weight: 700;
