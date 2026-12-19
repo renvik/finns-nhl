@@ -102,6 +102,12 @@ describe('NHL skater statistics UI', () => {
     expect(table).toBeTruthy()
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent))
       .toEqual(['RANKING', 'NAME', 'TEAM', 'GP', 'G', 'A', 'PTS', 'PIM', '+/-'])
+    const pointsHeader = screen.getByRole('columnheader', { name: 'PTS' })
+    expect(pointsHeader.getAttribute('aria-sort')).toBe('descending')
+    for (const row of table.querySelectorAll('tbody tr')) {
+      expect(row.children[6].className).toBe(pointsHeader.className)
+      expect(row.children[5].className).not.toBe(pointsHeader.className)
+    }
     expect(screen.getByText('2026–27 Regular Season')).toBeTruthy()
     const updatedTime = screen.getByText(/Dec 7, 2026/)
     expect(updatedTime.textContent).toContain('UTC')

@@ -52,17 +52,20 @@ The table has exactly these nine columns, in order:
 8. `PIM` — `pim`
 9. `+/-` — `plusMinus`
 
-Right-align numeric columns. Format positive plus/minus values with an explicit
-plus sign (for example `+5`); render zero as `0` and negatives with their
-minus sign (for example `-2`).
+Right-align numeric columns except points. Center the points header and cells,
+highlight them with a complementary color, and expose the descending points
+order on the header.
+Format positive plus/minus values with an explicit plus sign (for example
+`+5`); render zero as `0` and negatives with their minus sign (for example `-2`).
 
 ## Responsive styling
 
 Use a black page background and a white, bold system sans-serif page heading,
 inspired by the NHL stats site's high-contrast visual language. Keep the
 season and update information in its white card. Use a white table header
-with readable dark text; preserve the table body's existing colors, subtle row
-striping, and borders. Do not depend on external fonts or NHL assets.
+with readable dark text except for the highlighted points header; preserve the
+other table body colors, subtle row striping, and borders. Do not depend on
+external fonts or NHL assets.
 
 Use CSS Modules for page and table styles. Maintain readable text and visible
 keyboard focus in loading, error, and data states, and use horizontal scrolling

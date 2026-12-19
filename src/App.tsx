@@ -78,8 +78,11 @@ function App() {
                   {TABLE_HEADERS.map((header, index) => (
                     <th
                       key={header}
-                      className={index === 1 || index === 2 ? undefined : styles.numeric}
+                      className={header === 'PTS'
+                        ? `${styles.numeric} ${styles.points}`
+                        : index === 1 || index === 2 ? undefined : styles.numeric}
                       scope="col"
+                      aria-sort={header === 'PTS' ? 'descending' : undefined}
                     >
                       {header}
                     </th>
@@ -95,7 +98,7 @@ function App() {
                     <td className={styles.numeric}>{row.gp}</td>
                     <td className={styles.numeric}>{row.g}</td>
                     <td className={styles.numeric}>{row.a}</td>
-                    <td className={styles.numeric}>{row.pts}</td>
+                    <td className={`${styles.numeric} ${styles.points}`}>{row.pts}</td>
                     <td className={styles.numeric}>{row.pim}</td>
                     <td className={styles.numeric}>
                       {formatPlusMinus(row.plusMinus)}

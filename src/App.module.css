@@ -148,6 +148,14 @@
   text-align: right;
 }
 
+.table .points {
+  width: 5rem;
+  background: #e4effa;
+  color: #142f50;
+  font-weight: 700;
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .page {
     width: min(100% - 1rem, 76rem);
